@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
 const packagePath = (name) => {
-  const sibling = path.resolve(__dirname, "..", "..", name);
+  const sibling = path.resolve(__dirname, "../../..", name);
   return fs.existsSync(sibling) ? sibling : name;
 };
 
@@ -43,28 +45,40 @@ describe("Tasklist static annotations", () => {
       ].join("\n"),
     );
     const layers = annotationLayers();
-    expect(layers.map((layer) => layer.grammar.scopeName).sort()).toEqual([
+    assert.deepEqual(layers.map((layer) => layer.grammar.scopeName).sort(), [
       "text.hyperlink",
       "text.todo",
     ]);
     for (const layer of layers) {
-      expect(layer.getCurrentRanges().every((range) => range.start.row === 1)).toBe(true);
+      assert.equal(
+        layer.getCurrentRanges().every((range) => range.start.row === 1),
+        true,
+      );
     }
-    expect(editor.scopeDescriptorForBufferPosition([1, 2]).getScopesArray()).toContain(
-      "storage.type.class.todo",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([1, 2])
+        .getScopesArray()
+        .includes("storage.type.class.todo"),
     );
   });
 
   it("removes disabled annotations and restores them without reactivating the host", async () => {
     await setText("☐ TODO finish this task");
     const host = lumine.packages.getActivePackage("language-tasklist");
-    expect(annotationLayers().map((layer) => layer.grammar.scopeName)).toEqual(["text.todo"]);
+    assert.deepEqual(
+      annotationLayers().map((layer) => layer.grammar.scopeName),
+      ["text.todo"],
+    );
     await lumine.packages.disablePackage("language-todo");
     await editor.languageMode.atGrammarSettlement();
-    expect(annotationLayers()).toEqual([]);
+    assert.deepEqual(annotationLayers(), []);
     await lumine.packages.enablePackage("language-todo");
     await editor.languageMode.atGrammarSettlement();
-    expect(annotationLayers().map((layer) => layer.grammar.scopeName)).toEqual(["text.todo"]);
-    expect(lumine.packages.getActivePackage("language-tasklist")).toBe(host);
+    assert.deepEqual(
+      annotationLayers().map((layer) => layer.grammar.scopeName),
+      ["text.todo"],
+    );
+    assert.equal(lumine.packages.getActivePackage("language-tasklist"), host);
   });
 });

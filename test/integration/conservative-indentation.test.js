@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Conservative tasklist indentation", () => {
   let editor;
 
@@ -24,8 +26,8 @@ describe("Conservative tasklist indentation", () => {
       editor.setCursorBufferPosition([row, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(row + 1)).toBe(" ".repeat(columns));
-      expect(editor.getCursorBufferPosition().column).toBe(columns);
+      assert.equal(editor.lineTextForBufferRow(row + 1), " ".repeat(columns));
+      assert.equal(editor.getCursorBufferPosition().column, columns);
     });
   }
 });

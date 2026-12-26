@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 const PACKAGE_NAME = "language-tasklist";
@@ -7,14 +9,14 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
   let grammars;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
     grammars = pack.grammars.filter((grammar) => grammar.packageName === PACKAGE_NAME);
   });
 
   it(`registers all ${EXPECTED_GRAMMARS} Tree-sitter grammar config(s)`, () => {
-    expect(grammars.length).toBe(EXPECTED_GRAMMARS);
-    expect(grammars.every((grammar) => grammar.constructor.name === "TreeSitterGrammar")).toBe(
+    assert.equal(grammars.length, EXPECTED_GRAMMARS);
+    assert.equal(
+      grammars.every((grammar) => grammar.constructor.name === "TreeSitterGrammar"),
       true,
     );
   });
@@ -34,6 +36,6 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
         }
       }
     }
-    expect(failures).toEqual([]);
+    assert.deepEqual(failures, []);
   });
 });

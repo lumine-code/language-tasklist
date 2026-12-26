@@ -19,6 +19,7 @@
     "grammars",
     "settings",
     "spec",
+    "test/integration",
     "styles",
     "THIRD_PARTY_NOTICES"
   ],
@@ -30,7 +31,7 @@
     "language-todo"
   ],
   "scripts": {
-    "test": "lumine --test spec",
+    "test": "lumine --test test/integration",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
